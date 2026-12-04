@@ -11,12 +11,12 @@
   gtag('js', new Date());
   gtag('config', 'AW-18432710203');
 </script>
-<title>Cursor Security Checklist — Before You Ship | vibesafe.info</title>
-<meta name="description" content="Shipping code written with Cursor? Check AI-suggested secrets, injection patterns, and agent-mode edits before you push — includes an in-editor scan extension.">
-<meta name="keywords" content="VibeSafe, vibesafe, Cursor AI security, Cursor code security checklist, is Cursor safe, secure Cursor code, AI autocomplete security">
+<title>Cursor Code Security Checklist: 14 Checks Before You Ship</title>
+<meta name="description" content="A printable checklist for code written in Cursor: secrets, injection, agent-mode edits and dependencies to check before you push. Free in-editor scan.">
+<meta name="keywords" content="Cursor code security checklist, Cursor security checklist, review Cursor generated code, Cursor agent mode code review">
 <link rel="canonical" href="https://www.vibesafe.info/cursor-security-checklist">
 <meta property="og:title" content="Cursor AI Code Security Checklist | VibeSafe">
-<meta property="og:description" content="Shipping code written with Cursor? Check AI-suggested secrets, injection patterns, and agent-mode edits before you push — includes an in-editor scan extension.">
+<meta property="og:description" content="A printable checklist for code written in Cursor: secrets, injection, agent-mode edits and dependencies to check before you push. Free in-editor scan.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.vibesafe.info/cursor-security-checklist">
 <meta property="og:image" content="https://www.vibesafe.info/og-image.png">
@@ -74,7 +74,8 @@ footer a{color:var(--text3);text-decoration:none}
 <main>
   <p class="eyebrow">Cursor Security Checklist</p>
   <h1>Cursor AI code security checklist — check before you ship</h1>
-  <p class="lead">Cursor's agent mode and tab-completions write a lot of code you didn't type — and accepting a plausible-looking suggestion is exactly how insecure patterns slip in. This checklist covers what to verify before shipping Cursor-written code.</p>
+  <p class="lead">Cursor's agent mode and tab-completions write a lot of code you didn't type — and accepting a plausible-looking suggestion is exactly how insecure patterns slip in. This checklist covers what to verify in the <em>code</em> before you ship it.</p>
+  <p>Looking for how to set up Cursor itself safely (auto-run, Workspace Trust, hooks, MCP servers, Privacy Mode)? That's in our full guide: <a href="/blog/is-cursor-safe-security-risks-explained" style="color:var(--cyan)">Cursor security risks and best practices</a>.</p>
 
   <div class="cta-box">
     <a href="/try?utm_source=cursor_security_checklist">Scan your Cursor code free →</a>
@@ -118,7 +119,7 @@ footer a{color:var(--text3);text-decoration:none}
 
   <h2>Questions developers ask</h2>
   <p class="faq-q">Is Cursor safe to use?</p>
-  <p>Cursor itself is safe — the risk is in unreviewed AI output. Treat accepted completions like code from a fast but junior teammate: useful, but checked before it ships.</p>
+  <p>Cursor itself is safe — the risk is in unreviewed AI output and in how the agent is configured. Treat accepted completions like code from a fast but junior teammate: useful, but checked before it ships. For editor settings and known vulnerabilities, read <a href="/blog/is-cursor-safe-security-risks-explained" style="color:var(--cyan)">Cursor security best practices</a>.</p>
   <p class="faq-q">Can I scan without leaving Cursor?</p>
   <p>Yes — the <a href="https://marketplace.visualstudio.com/items?itemName=vibesafe-info.vibesafe-scanner" style="color:var(--cyan)">VibeSafe extension</a> works in Cursor. Press Ctrl+Shift+V to scan the current file and get inline squiggles on flagged lines.</p>
 
@@ -126,7 +127,7 @@ footer a{color:var(--text3);text-decoration:none}
 
   <p style="color:var(--text3);font-size:0.85rem">Related guides:</p>
   <div class="related">
-    <a href="/blog/is-cursor-safe-security-risks-explained">Is Cursor safe? Security risks explained</a>
+    <a href="/blog/is-cursor-safe-security-risks-explained">Cursor security best practices</a>
     <a href="/vibe-coding-security">Vibe coding security scanner</a>
     <a href="/exposed-api-key-scanner">Exposed API key scanner</a>
     <a href="/lovable-security-checklist">Lovable security checklist</a>
