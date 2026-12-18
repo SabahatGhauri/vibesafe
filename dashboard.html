@@ -2951,7 +2951,7 @@ function maybeShowFirstRunGuide() {
   var guide = document.getElementById('firstRunGuide');
   if (!guide) return;
   var n = (typeof vsScanHistory !== 'undefined' && vsScanHistory) ? vsScanHistory.length : 0;
-  guide.style.display = n === 0 && currentUser && ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase()) ? 'block' : 'none';
+  guide.style.display = n === 0 && currentUser ? 'block' : 'none';
 }
 
 function setResultView(view) {
