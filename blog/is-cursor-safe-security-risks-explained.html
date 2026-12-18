@@ -11,11 +11,11 @@
   gtag('js', new Date());
   gtag('config', 'AW-18432710203');
 </script>
-<title>Is Cursor Safe? Security Risks &amp; How to Secure Cursor (2026) | vibesafe.info</title>
-<meta name="description" content="Is Cursor safe to use? A plain-English look at real Cursor AI security risks — agent-mode auto-run, .cursorignore gaps, hallucinated packages — and how to secure Cursor before you ship.">
-<meta name="keywords" content="is cursor safe, cursor security risks, how to secure cursor, cursor security, cursor ai security, VibeSafe">
+<title>Cursor Security: Risks &amp; Best Practices (2026) | VibeSafe</title>
+<meta name="description" content="Is Cursor safe? The real Cursor security risks, known CVEs, and 9 best practices: auto-run, Workspace Trust, hooks, MCP, Privacy Mode and secrets.">
+<meta name="keywords" content="cursor security, cursor security best practices, is cursor safe, cursor security risks, how to secure cursor, cursor hooks security, cursor ide security, cursor enterprise security">
 <link rel="canonical" href="https://www.vibesafe.info/blog/is-cursor-safe-security-risks-explained">
-<meta property="og:title" content="Is Cursor Safe? Security Risks and How to Secure Cursor">
+<meta property="og:title" content="Cursor Security: Risks and Best Practices (2026)">
 <meta property="og:description" content="The real Cursor AI security risks — and the routine that closes most of them before you ship.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.vibesafe.info/blog/is-cursor-safe-security-risks-explained">
@@ -31,7 +31,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/theme.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"Is Cursor Safe? Cursor AI Security Risks Explained","description":"A plain-English look at real Cursor AI security risks and how to secure Cursor before you ship.","datePublished":"2026-08-15","dateModified":"2026-09-15","author":{"@type":"Organization","name":"VibeSafe"},"publisher":{"@type":"Organization","name":"VibeSafe","url":"https://www.vibesafe.info"}}
+{"@context":"https://schema.org","@type":"Article","headline":"Is Cursor Safe? Cursor Security Risks and Best Practices","description":"The real Cursor security risks, known vulnerabilities, and the best practices that close most of them: auto-run, Workspace Trust, hooks, MCP servers, Privacy Mode and secrets.","datePublished":"2026-08-15","dateModified":"2026-12-04","mainEntityOfPage":"https://www.vibesafe.info/blog/is-cursor-safe-security-risks-explained","about":{"@type":"SoftwareApplication","name":"Cursor","applicationCategory":"DeveloperApplication"},"author":{"@type":"Organization","name":"VibeSafe"},"publisher":{"@type":"Organization","name":"VibeSafe","url":"https://www.vibesafe.info"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -39,6 +39,8 @@
   {"@type":"Question","name":"What are the main Cursor security risks?","acceptedAnswer":{"@type":"Answer","text":"The main risks are: agent mode running unintended commands (prompt injection), secrets in .env files being readable by the model even when listed in .cursorignore, AI-suggested packages that don't exist or are typosquatted, and context carrying over between unrelated projects."}},
   {"@type":"Question","name":"Is Cursor safe for company or enterprise code?","acceptedAnswer":{"@type":"Answer","text":"It can be, if the team turns on Privacy Mode, keeps secrets out of the workspace, restricts which MCP servers are allowed, requires human approval for agent commands, and scans generated code in CI before merge. Check Cursor's current security and data-retention documentation against your own compliance needs."}},
   {"@type":"Question","name":"Does Cursor send my code to AI models?","acceptedAnswer":{"@type":"Answer","text":"Yes. To generate suggestions, the code in your prompts and context is sent to model providers. Privacy Mode is designed to stop that code from being stored or used for training. Anything the agent can read can end up in a prompt, which is why secrets should not sit in open files."}},
+  {"@type":"Question","name":"What are Cursor hooks and do they help security?","acceptedAnswer":{"@type":"Answer","text":"Hooks are scripts Cursor runs at points in the agent loop, for example before a shell command or MCP tool call runs, or before a file is read. A hook can allow, deny or ask about the action, which makes it a useful guardrail for blocking dangerous commands or keeping secret files out of the agent's context. Test that your hook blocks when it fails, rather than letting the action through."}},
+  {"@type":"Question","name":"Has Cursor had security vulnerabilities?","acceptedAnswer":{"@type":"Answer","text":"Yes. In 2025 researchers disclosed CVE-2025-54135 (CurXecute), where prompt injection could make the agent write an MCP config that ran commands, and CVE-2025-54136 (MCPoison), where an approved MCP config could be swapped for a malicious one. Both were fixed in Cursor 1.3. Researchers also showed that with Workspace Trust off, a repository could run tasks as soon as its folder was opened. Keep Cursor updated and turn Workspace Trust on."}},
   {"@type":"Question","name":"How do I secure Cursor before shipping?","acceptedAnswer":{"@type":"Answer","text":"Disable auto-run for agent mode, review every AI-suggested command and dependency before accepting it, keep real secrets out of files the editor can read, and scan the generated code for hardcoded keys and unsafe patterns before you deploy."}}
 ]}
 </script>
@@ -84,44 +86,60 @@ footer a{color:var(--text3);text-decoration:none}
 </nav>
 <main>
   <p class="eyebrow">Cursor</p>
-  <h1>Is Cursor safe? Cursor AI security risks explained</h1>
-  <div class="meta-row">vibesafe.info &middot; August 15, 2026 &middot; Updated September 15, 2026 &middot; 10 min read</div>
+  <h1>Is Cursor safe? Cursor security risks and best practices</h1>
+  <div class="meta-row">vibesafe.info &middot; August 15, 2026 &middot; Updated December 4, 2026 &middot; 12 min read</div>
   <p class="lead">Short version: Cursor itself is safe to install — the risk comes from how agent mode is used. Here's what can actually go wrong, why it's easy to miss, and the routine that closes most of the gap before you ship.</p>
 
   <h2>Where the risk actually comes from</h2>
   <p>Cursor isn't insecure by design — it's an editor with a very capable AI agent attached, and that agent can read files, run terminal commands, and install packages on your behalf. Every one of those capabilities is also a way for something to go wrong if you're not watching what it does. The risk isn't "Cursor," it's "agent mode running unsupervised."</p>
 
-  <h2>The four risks that actually show up</h2>
+  <h2>The Cursor security risks that actually show up</h2>
   <ul class="plain">
     <li><strong>Agent-mode auto-run</strong> — with auto-run enabled, Cursor can execute suggested terminal commands without a human confirming each one first. A prompt-injected comment, log line, or scraped web page can steer the agent into running something you never approved.</li>
     <li><strong>Secrets the editor can still read</strong> — an open <code>.env</code> tab can be read by the model even if the file is listed in <code>.cursorignore</code>, since ignore rules govern indexing, not what's visible in an open editor tab.</li>
     <li><strong>Hallucinated or typosquatted packages</strong> — agent mode sometimes suggests installing a dependency that doesn't exist, or a real-looking name that isn't the real package. Installing without checking is a live supply-chain risk, not a theoretical one.</li>
+    <li><strong>Opening a repo you don't trust</strong> — Cursor ships with VS Code's Workspace Trust turned off. A repository can include a task set to run when the folder opens, so cloning and opening a stranger's project can run their code on your machine before you've read a line.</li>
     <li><strong>Context carrying between projects</strong> — long sessions and shared context can let details from one project leak into suggestions for an unrelated one, especially with multiple repos open.</li>
   </ul>
+
+  <h2>Known Cursor vulnerabilities</h2>
+  <p>Cursor has patched real security bugs, which is normal for software this capable. Each one shows where the risk sits:</p>
+  <ul class="plain">
+    <li><strong>CVE-2025-54135 ("CurXecute")</strong> — a prompt-injected message read through an MCP server could get the agent to write a new MCP config that ran attacker commands. Fixed in Cursor 1.3.</li>
+    <li><strong>CVE-2025-54136 ("MCPoison")</strong> — once you approved an MCP server in a shared repo, its config could later be changed to run something else without asking again. Fixed in Cursor 1.3.</li>
+    <li><strong>Workspace Trust off by default (September 2025)</strong> — researchers showed a repo could auto-run a task when its folder opened. Cursor's answer was to let users turn Workspace Trust on, which is why it's step 2 below.</li>
+  </ul>
+  <p>The lesson isn't "don't use Cursor". It's: stay on the latest version, and treat repos, MCP servers and anything the agent reads as input that could be trying to steer it.</p>
 
   <h2>Why "it worked in the editor" proves nothing</h2>
   <p>Same failure as any AI code tool: the agent optimizes for a command that completes and code that runs, not for a command you'd have approved if you'd read it carefully. Nothing about a clean terminal output tells you a suggested package was vetted, or that a secret didn't sit in an open tab during the session.</p>
 
-  <h2>How to secure Cursor: step by step</h2>
+  <h2>Cursor security best practices: how to secure Cursor</h2>
   <p>Setting names move between Cursor releases, so look for the setting by what it does if a label has changed.</p>
   <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">1. Make the agent ask before it acts</h3>
   <p>Turn off auto-run (sometimes called YOLO mode) so terminal commands wait for your approval. If you keep any auto-run, use an allowlist of harmless commands such as running tests, and never allow <code>rm</code>, piping a download into a shell, package installs or <code>git push</code> without a look.</p>
-  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">2. Keep secrets out of reach</h3>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">2. Turn on Workspace Trust and keep Cursor updated</h3>
+  <p>Set <code>security.workspace.trust.enabled</code> to <code>true</code> in your settings, so a newly opened folder starts in Restricted Mode and can't run its tasks until you say so. Open unfamiliar repos in Restricted Mode, read <code>.vscode/tasks.json</code> and any <code>.cursor</code> folder first, and install Cursor updates when they arrive: several past fixes only reached people on the latest version.</p>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">3. Keep secrets out of reach</h3>
   <p>Add <code>.env</code>, key files and credential folders to <code>.cursorignore</code>, but don't treat it as a wall: close those files while the agent is working, and prefer secrets injected by your host (Vercel, Supabase, your CI) over values sitting in the repo. If a key has ever been pasted into a chat, rotate it.</p>
-  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">3. Turn on Privacy Mode</h3>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">4. Turn on Privacy Mode</h3>
   <p>For client or company code, enable Privacy Mode so your code isn't retained for training. On a team plan, enforce it for everyone rather than trusting each person to switch it on.</p>
-  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">4. Treat MCP servers like installed software</h3>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">5. Treat MCP servers like installed software</h3>
   <p>Every MCP server you connect gives the agent new powers and a new source of text it will trust. Only add servers from publishers you'd trust with the same access, give them the narrowest token that works, and remove the ones you no longer use. A browsing or issue-tracker tool is exactly where a prompt-injection instruction can hide.</p>
-  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">5. Put your security rules in the project</h3>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">6. Use hooks as guardrails</h3>
+  <p>Cursor hooks run your own script at fixed points in the agent loop: before a shell command, before an MCP tool call, before a file is read, after an edit. A hook can allow the action, block it, or ask you first. Good first hooks: block <code>rm -rf</code>, <code>curl | sh</code> and <code>git push --force</code>; refuse reads of <code>.env</code> and key files; ask before any package install. Hooks are only as safe as the script, so test that yours <em>blocks</em> when it errors or gets input it doesn't expect, instead of quietly letting the command through. Commit project hooks in <code>.cursor/hooks.json</code> so the whole team gets them.</p>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">7. Put your security rules in the project</h3>
   <p>Add a project rules file stating your non-negotiables: secrets come from environment variables, every API route checks that the logged-in user owns the record it reads <em>or changes</em>, and new tables get access rules. The agent follows these far more reliably than a one-off request mid-chat.</p>
-  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">6. Verify every new dependency</h3>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">8. Verify every new dependency</h3>
   <p>Before accepting an install, confirm the package exists on npm or PyPI, has a real history, and is spelled exactly right. Commit your lockfile so a surprise version can't slip in later.</p>
-  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">7. Scan before it leaves your machine</h3>
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.02rem;margin:22px 0 8px;color:var(--text)">9. Scan before it leaves your machine</h3>
   <p>Review the diff, then scan it for hardcoded keys, missing ownership checks and unsafe patterns before you commit, and again in CI before merge.</p>
 
   <h2>Cursor security for teams and enterprises</h2>
   <ul class="plain">
     <li><strong>Enforce settings centrally</strong> — Privacy Mode and agent approval rules applied to everyone, not left to individuals.</li>
+    <li><strong>Ship shared hooks</strong> — a project <code>hooks.json</code> that blocks destructive commands and secret-file reads for everyone, reviewed like any other code.</li>
+    <li><strong>Require Workspace Trust</strong> — so cloned repos can't run tasks on open.</li>
     <li><strong>Allowlist MCP servers</strong> — decide which tools are approved instead of letting each developer connect anything.</li>
     <li><strong>Keep production secrets off developer machines</strong> — short-lived, least-privilege credentials for local work.</li>
     <li><strong>Gate merges on a scan</strong> — a CI check catches what a tired reviewer misses, whatever tool wrote the code.</li>
@@ -131,6 +149,8 @@ footer a{color:var(--text3);text-decoration:none}
   <h2>Pre-ship checklist</h2>
   <ul class="check">
     <li>Turn off auto-run for agent mode — review every suggested command before it executes</li>
+    <li>Turn on Workspace Trust and update Cursor to the latest version</li>
+    <li>Add a hook that blocks destructive shell commands and reads of <code>.env</code> files</li>
     <li>Keep real secrets out of files you leave open while the agent is active; use env vars injected outside the editor where possible</li>
     <li>Check every AI-suggested package name against the real registry before installing</li>
     <li>Start a fresh session per project for anything sensitive, instead of one long multi-repo thread</li>
@@ -142,6 +162,8 @@ footer a{color:var(--text3);text-decoration:none}
   <div class="faq">
     <details><summary>Is Cursor safe for company or enterprise code?</summary><p>It can be, with Privacy Mode enforced, secrets kept out of the workspace, an MCP allowlist, human approval for agent commands, and a scan in CI before merge. Check Cursor's current security documentation against your own requirements.</p></details>
     <details><summary>Does Cursor send my code to AI models?</summary><p>Yes, the code in your prompts and context goes to model providers to generate suggestions. Privacy Mode is designed to stop it being stored or used for training. Anything the agent can read can end up in a prompt.</p></details>
+    <details><summary>What are Cursor hooks and do they help security?</summary><p>Hooks are scripts Cursor runs before or after agent actions such as shell commands, MCP tool calls and file reads. They can allow, block or ask, so they're a good place to stop dangerous commands and keep secret files out of the agent's context. Make sure a failing hook blocks rather than allows.</p></details>
+    <details><summary>Has Cursor had security vulnerabilities?</summary><p>Yes: CVE-2025-54135 (CurXecute) and CVE-2025-54136 (MCPoison), both fixed in Cursor 1.3, plus the Workspace Trust issue from September 2025. Keep Cursor updated and turn Workspace Trust on.</p></details>
     <details><summary>Is Cursor safer than Lovable, Bolt or Replit?</summary><p>Different, not simply safer. Cursor gives you more control and more ways to cause damage locally; hosted builders limit what the agent can touch but hide more of the setup. The code still needs the same checks. See our <a href="/blog/lovable-bolt-cursor-replit-security-compared" style="color:var(--cyan)">comparison</a>.</p></details>
   </div>
 

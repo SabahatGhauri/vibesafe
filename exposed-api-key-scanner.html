@@ -11,12 +11,12 @@
   gtag('js', new Date());
   gtag('config', 'AW-18432710203');
 </script>
-<title>Exposed API Key Scanner | vibesafe.info</title>
-<meta name="description" content="Find exposed API keys and hardcoded secrets before bots do. VibeSafe scans your code, shows the exact line, and explains the fix — free to start.">
-<meta name="keywords" content="VibeSafe, vibesafe, exposed API key scanner, find exposed API keys, hardcoded secrets, secret scanner, leaked API key">
+<title>API Key Scanner: Find Exposed Keys in Your Code (Free)</title>
+<meta name="description" content="Free API key scanner for AI-built apps. Find exposed OpenAI, Stripe and Supabase keys in your code or GitHub repo, see the exact line, and get the fix.">
+<meta name="keywords" content="api key scanner, exposed api key scanner, find exposed api keys, scan code for api keys, openai api key exposed, hardcoded secrets scanner">
 <link rel="canonical" href="https://www.vibesafe.info/exposed-api-key-scanner">
-<meta property="og:title" content="Exposed API Key Scanner | VibeSafe">
-<meta property="og:description" content="Find exposed API keys and hardcoded secrets before bots do. VibeSafe scans your code, shows the exact line, and explains the fix — free to start.">
+<meta property="og:title" content="API Key Scanner: Find Exposed Keys in Your Code">
+<meta property="og:description" content="Free API key scanner for AI-built apps. Find exposed OpenAI, Stripe and Supabase keys in your code or GitHub repo, see the exact line, and get the fix.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.vibesafe.info/exposed-api-key-scanner">
 <meta property="og:image" content="https://www.vibesafe.info/og-image.png">
@@ -35,7 +35,9 @@
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What is an exposed API key?","acceptedAnswer":{"@type":"Answer","text":"An exposed API key is a secret credential (like a Stripe, OpenAI, or database key) hardcoded directly in your source code or committed to a repository, where anyone who sees the code can copy and abuse it."}},
 {"@type":"Question","name":"Why are exposed API keys dangerous?","acceptedAnswer":{"@type":"Answer","text":"A leaked key lets attackers run up charges on your account, access your database, or impersonate your app. Bots scan public repositories for keys within minutes of a commit."}},
-{"@type":"Question","name":"How do I find exposed API keys in my code?","acceptedAnswer":{"@type":"Answer","text":"Run an exposed API key scanner like VibeSafe, which detects hardcoded secrets and shows how to move them into environment variables."}}
+{"@type":"Question","name":"How do I find exposed API keys in my code?","acceptedAnswer":{"@type":"Answer","text":"Run an exposed API key scanner like VibeSafe, which detects hardcoded secrets and shows how to move them into environment variables."}},
+{"@type":"Question","name":"Which API keys are safe to put in front-end code?","acceptedAnswer":{"@type":"Answer","text":"Keys designed to be public, such as the Supabase anon or publishable key, Firebase web config and Stripe publishable keys (pk_), can sit in browser code. Secret keys, such as Stripe sk_live_ keys, OpenAI keys, Supabase service_role keys and database passwords, must stay on the server."}},
+{"@type":"Question","name":"What should I do if my OpenAI or Stripe key was exposed?","acceptedAnswer":{"@type":"Answer","text":"Revoke or roll the key in the provider's dashboard first, then replace it with a new key loaded from an environment variable, remove it from your code, and check the provider's usage logs for activity you don't recognise. Deleting the commit alone isn't enough, because the key may already have been copied."}}
 ]}
 </script>
 <style>
@@ -74,7 +76,7 @@ footer a{color:var(--text3);text-decoration:none}
 </nav>
 <main>
   <p class="eyebrow">Exposed API Key Scanner</p>
-  <h1>Find exposed API keys before they leak</h1>
+  <h1>API key scanner: find exposed keys before bots do</h1>
   <p class="lead">AI coding tools love to hardcode secrets — a live Stripe key here, an OpenAI token there. VibeSafe scans your code for exposed API keys and credentials and shows you exactly how to secure them, in plain English.</p>
 
   <div class="cta-box">
@@ -97,12 +99,35 @@ footer a{color:var(--text3);text-decoration:none}
     <li>Generic high-entropy secrets hardcoded in source</li>
   </ul>
 
+  <h2>Where AI-built apps leak keys</h2>
+  <ul>
+    <li><strong>Front-end code.</strong> A secret key used in a React or Vue component ships to every visitor's browser. Prefixes like <code>VITE_</code>, <code>NEXT_PUBLIC_</code> and <code>REACT_APP_</code> mean "put this in the browser", so a secret key behind one of them is public.</li>
+    <li><strong>A committed <code>.env</code> file.</strong> In our <a href="/blog/we-scanned-400-ai-built-apps" style="color:var(--cyan)">study of 400 AI-built repos</a>, 18.5% had committed a <code>.env</code> file.</li>
+    <li><strong>Old commits.</strong> Deleting a key from the latest version doesn't remove it from git history, and bots read history too.</li>
+    <li><strong>Pasted examples.</strong> AI tools often write a key straight into the code "to get it working", and the placeholder becomes the real one.</li>
+  </ul>
+
+  <h2>Keys that are fine to expose (and VibeSafe won't flag)</h2>
+  <p>Some keys are public by design: the Supabase anon or publishable key, Firebase web config, and Stripe publishable keys (<code>pk_</code>). They're protected by your database rules and server checks, not by being secret. VibeSafe doesn't report these, so the findings you see are the ones that matter. The Supabase anon key is only safe if Row-Level Security is on; see the <a href="/supabase-rls-scanner" style="color:var(--cyan)">Supabase RLS scanner</a>.</p>
+
+  <h2>How to scan for API keys</h2>
+  <ul>
+    <li><strong>Paste code</strong> at <a href="/try" style="color:var(--cyan)">vibesafe.info/try</a>, no signup needed.</li>
+    <li><strong>Scan a GitHub repo</strong> by pasting its URL.</li>
+    <li><strong>In VS Code or Cursor</strong> with the VibeSafe extension, before you commit.</li>
+    <li><strong>On every push</strong> with the VibeSafe GitHub Action or the <code>vibesafe-scan</code> CLI.</li>
+  </ul>
+
   <h2>How to fix an exposed key</h2>
   <p>Move it to an environment variable and load it at runtime — e.g. <code>process.env.STRIPE_KEY</code> (JavaScript) or <code>os.environ.get("STRIPE_KEY")</code> (Python) — add <code>.env</code> to <code>.gitignore</code>, and <strong>rotate the key</strong> (generate a new one), because the old one may already be compromised. VibeSafe shows this fix for every key it finds and can apply it automatically.</p>
 
   <h2>Questions</h2>
   <p class="faq-q">Does it scan my whole repo?</p>
   <p>Yes — paste a public GitHub repo URL and VibeSafe scans every source and config file for secrets.</p>
+  <p class="faq-q">My OpenAI or Stripe key was exposed. What now?</p>
+  <p>Roll the key in the provider's dashboard first, then load the new one from an environment variable and check the usage logs for activity you don't recognise. Step-by-step: <a href="/blog/stripe-key-exposed-on-github-what-to-do" style="color:var(--cyan)">Stripe key exposed on GitHub? Do this now</a> and <a href="/blog/what-happens-when-api-key-leaks" style="color:var(--cyan)">what happens when a key leaks</a>.</p>
+  <p class="faq-q">How is this different from GitGuardian?</p>
+  <p>GitGuardian is a dedicated secrets platform for engineering teams. VibeSafe checks secrets alongside the other mistakes AI tools make, like missing database rules, and explains them in plain English. See <a href="/vs-gitguardian" style="color:var(--cyan)">VibeSafe vs GitGuardian</a>.</p>
 
   <div class="disclaimer"><strong>An honest note.</strong> VibeSafe catches common exposed secrets quickly, but it's a first line of defense, not a replacement for a full secret-management and security audit.</div>
 
