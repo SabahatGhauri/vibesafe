@@ -1155,12 +1155,16 @@ async function startTrial(btn) {
       body: '{}'
     });
     var out = await res.json().catch(function () { return {}; });
-    if (!res.ok || !out.ok) {
+    if ((!res.ok || !out.ok) && !out.checkout_url) {
       showToast(out.error || 'Could not start the trial. Please try again.', 'error');
       if (btn) { btn.disabled = false; btn.textContent = label; }
       return;
     }
+    // A card is always asked for. If the trial checkout cannot be opened
+    // (e.g. billing is not configured), the server still hands back the
+    // normal Pro checkout, never a card-free trial.
     if (out.checkout_url) {
+      if (!out.ok && out.error) showToast(out.error, 'info');
       if (btn) btn.textContent = 'Opening checkout...';
       window.location.href = out.checkout_url;
       return;
